@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RedEdge-P training quiz</title>
+<meta name="claude:search" content="A 15-question multiple-choice quiz for the RedEdge-P multispectral payload on WingtraRAY. Trainees answer one question at a time on their phone, see right or wrong with a short explanation, and get a score at the end. Clean white page with dark blue text and an orange accent, like a mobile exam or flashcard check.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#FFFFFF,#152228);--ink:light-dark(#1C2E36,#EDF2F2);--soft:light-dark(#47636B,#A3BABD);--panel:light-dark(#EDF2F2,#1C2E36);--line:light-dark(#DBE4E5,#2C434C);--or:#EC6726;--ok:light-dark(#1F7A4D,#6FD39C);--bad:light-dark(#B3261E,#FF8A80)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Manrope,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-weight:400;line-height:1.1;margin:0}
+button{font:inherit}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{background:#1C2E36;color:#fff;padding:20px 16px 22px}
+header .in,main{max-width:680px;margin:0 auto}
+header p{margin:0 0 6px;color:#A3BABD;font-weight:600;font-size:14px}
+header h1{font-size:30px}
+header h1 span{color:#A3BABD}
+.bar{height:6px;background:#2C434C;border-radius:3px;margin-top:16px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--or);transition:width .3s}
+</style>
+<header><div class="in">
+<p>RedEdge-P on WingtraRAY training</p>
+<h1>Quiz: <span>15 questions</span></h1>
+<div class="bar" aria-hidden="true"><i id="prog"></i></div>
+</div></header>
+
+<style>
+main{padding:20px 16px 48px}
+.count{color:var(--soft);font-weight:600;font-size:14px;margin:0 0 8px}
+.q{font-size:24px;line-height:1.25;margin:0 0 20px}
+.opts{display:grid;gap:10px}
+.opt{display:flex;gap:12px;align-items:flex-start;text-align:left;width:100%;min-height:56px;padding:14px 16px;border:2px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);cursor:pointer}
+.opt b{flex:none;width:28px;height:28px;border-radius:6px;background:var(--panel);display:grid;place-items:center;font-weight:700;font-size:14px}
+.opt:hover{border-color:var(--soft)}
+.opt:focus-visible,.btn:focus-visible{outline:3px solid var(--or);outline-offset:2px}
+.opt.sel{border-color:var(--ink)}
+.opt.right{border-color:var(--ok);background:light-dark(#EAF6EF,#183A2A)}
+.opt.wrong{border-color:var(--bad);background:light-dark(#FCEBEA,#3A1E1E)}
+.opt[disabled]{cursor:default}
+.fb{margin-top:16px;padding:16px;border-radius:10px;background:var(--panel)}
+.fb strong{display:block;margin-bottom:4px}
+.fb.ok strong{color:var(--ok)}.fb.no strong{color:var(--bad)}
+.nav{display:flex;gap:10px;margin-top:20px}
+.btn{min-height:48px;padding:0 22px;border-radius:8px;border:2px solid #1C2E36;background:#1C2E36;color:#fff;font-weight:600;cursor:pointer}
+:root[data-theme=dark] .btn,.btn{}
+.btn.sec{background:transparent;color:var(--ink);border-color:var(--line)}
+.btn[disabled]{opacity:.45;cursor:default}
+.score{font-size:64px;font-weight:600;line-height:1;margin:8px 0}
+.score span{color:var(--soft);font-size:28px}
+.review{margin-top:24px;display:grid;gap:8px}
+.review div{display:flex;gap:10px;padding:10px 12px;border-radius:8px;background:var(--panel);font-size:15px}
+.review em{flex:none;font-style:normal;font-weight:700;width:22px}
+.review .y em{color:var(--ok)}.review .n em{color:var(--bad)}
+.note{color:var(--soft);font-size:14px;margin-top:28px}
+.identity{display:grid;gap:14px;max-width:480px}
+.identity label{display:grid;gap:6px;font-weight:600}
+.identity input{width:100%;min-height:48px;padding:10px 12px;border:2px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font:inherit}
+.identity input:focus{outline:3px solid var(--or);outline-offset:2px}
+.status{margin-top:16px;padding:14px;border-radius:8px;background:var(--panel)}
+</style>
+<main id="app" aria-live="polite">
+<p class="count">Loading the quiz…</p>
+</main>
+
+<script>
+{
+const Q=[
+["Which RE-P file holds the near-infrared band?",["IMG_0369_3.tif","IMG_0369_4.tif","IMG_0369_5.tif","IMG_0369_6.tif"],1,"The file suffix is the band: _1 blue, _2 green, _3 red, _4 near infrared, _5 red edge, _6 panchromatic. NIR (_4) comes before red edge (_5), not in wavelength order."],
+["A healthy leaf typically shows…",["High red, low NIR","High blue, low green","Low red, high NIR","Equal values in all bands"],2,"Chlorophyll absorbs red light for photosynthesis, and healthy leaf cells reflect near infrared strongly. Stress reverses both."],
+["NIR = 0.40 and red = 0.10. What is the NDVI?",["0.25","0.50","0.75","0.60"],3,"NDVI = (NIR − Red) ÷ (NIR + Red) = (0.40 − 0.10) ÷ (0.40 + 0.10) = 0.30 ÷ 0.50 = 0.60."],
+["Why use NDRE on a mature plantation?",["It still separates trees where NDVI saturates","It penetrates deeper into thick leaves","It uses the thermal band","It has a finer GSD"],0,"In dense canopy NDVI saturates and everything looks very green. NDRE uses the red edge band, so it still shows differences in chlorophyll and nitrogen."],
+["What does pansharpening do?",["Converts raw counts to reflectance","Merges sharp panchromatic with colour bands","Removes cloud shadows","Increases the band reflectance values"],1,"The 5.1 MP panchromatic band is fused with the 1.6 MP colour bands, lifting them to about 2 cm/px at 60 m and 4 cm/px at 120 m."],
+["To operate the RE-P on WingtraRAY, what do you install first?",["The RE-P payload","The payload cable","The DLS 2","The calibration panel"],2,"Remove the plug, insert the DLS 2 until it clicks and sits flush, then swing the RE-P into the bay and lock it."],
+["The DLS 2 flashes yellow twice. It means…",["GPS detected, no fix yet","Capture completed","Storage full","Ready to fly"],0,"Yellow, 2 flashes: GPS detected but no fix yet. Wait under open sky until you see one green flash."],
+["How do you open the MicaSense web page before operating on RAY?",["Connect to its Wi-Fi manually","Connect a USB cable to the tablet","Search for it on the MicaSense website","Through the WingtraApp, in RedEdge-P advanced settings"],3,"Camera Wi-Fi is off by default. In the Wingtra App tap the orange connected-devices icon, then RedEdge-P advanced settings, and approve the Wi-Fi prompt (192.168.10.254)."],
+["When do you capture the calibration panel?",["Only before takeoff","Before takeoff, and after landing before powering off the drone","Once per day","Never: the DLS 2 replaces it"],1,"Capture the panel twice: before takeoff and again after landing, before you power off. Processing then uses the capture that matches the flight light."],
+["Which panel capture is correct?",["Sun behind you, no shadow on the panel","Calibrate while hovering at 10 m","Panel in your shadow to avoid glare","At the takeoff spot, facing the sun"],0,"Lay the panel flat in the open, sun behind you, no shadow on it. Hold the drone level about 1 m above, camera facing the panel, DLS 2 uncovered."],
+["What happens without panel calibration?",["Images are lost","Degraded GSD","Outputs that cannot be compared","No effect on the output"],2,"Without the panel, pixel values are raw counts that rise and fall with the sun. Maps from two dates cannot be compared, and clouds leave stripes."],
+["Where are the raw RE-P images stored?",["On the drone SD card","On the tablet","Uploaded to WingtraCLOUD automatically","On the CFexpress card"],3,"The camera writes every TIFF to its CFexpress card. The drone SD card holds the flight folder and the GNSS log for PPK."],
+["What is IMG_0369_6.tif?",["Panchromatic image of trigger 369","NIR image of trigger 369","Blue image of trigger 369","RedEdge image of trigger 369"],0,"IMG_0369 is trigger 369 and _6 is the panchromatic band, the sharp 5.1 MP image used for pansharpening."],
+["What does WingtraCLOUD do for RE-P data today?",["Plan the RE-P mission","PPK geotagging without map processing","Operate the drone","PPK geotagging with map processing"],1,"WingtraCLOUD geotags RE-P flights with PPK. The maps are made in Pix4Dfields or Agisoft Metashape."],
+["Which Pix4Dfields option must be on for RE-P?",["Image blending","DEM","Pansharpening","JSON"],2,"Pansharpening fuses the panchromatic band into the colour bands. Keep Radiometric correction on too. The RE-P has no thermal band."]
+];
+const L="ABCD", app=document.getElementById('app'), prog=document.getElementById('prog');
+// Paste your deployed Google Apps Script web-app URL here before publishing.
+const SUBMISSION_URL = "https://script.google.com/macros/s/AKfycbysJLFS_uhcRBSuI8-_tE8vWIy_VDZzYmX8qmRWPbpKw3-tPJrpuL5Wisp7N1if0-mewQ/exec";
+let participant = {name:"", position:""}, submissionStarted = false;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let i=0, ans=Array(Q.length).fill(null), checked=Array(Q.length).fill(false);
+function identity(){
+  app.innerHTML=`<p class="count">Participant details</p>
+  <h2 class="q">Before you start</h2>
+  <p>Enter your details so your trainer can identify your quiz result.</p>
+  <form class="identity" id="identityForm">
+    <label>Name<input id="participantName" name="name" autocomplete="name" required maxlength="100" placeholder="Your name"></label>
+    <label>Position<input id="participantPosition" name="position" required maxlength="100" placeholder="Your position"></label>
+    <div class="nav"><button class="btn" type="submit">Start quiz</button></div>
+  </form>`;
+}
+function draw(){
+  prog.style.width=(checked.filter(Boolean).length/Q.length*100)+'%';
+  if(i>=Q.length) return result();
+  const [q,o,k,ex]=Q[i], a=ans[i], done=checked[i];
+  app.innerHTML=`<p class="count">Question ${i+1} of ${Q.length}</p>
+  <h2 class="q">${esc(q)}</h2>
+  <div class="opts" role="radiogroup" aria-label="Answers">${o.map((t,j)=>{
+    let c='opt'; if(a===j)c+=' sel'; if(done&&j===k)c+=' right'; if(done&&a===j&&j!==k)c+=' wrong';
+    return `<button class="${c}" data-j="${j}" role="radio" aria-checked="${a===j}" ${done?'disabled':''}><b>${L[j]}</b><span>${esc(t)}</span></button>`}).join('')}</div>
+  ${done?`<div class="fb ${a===k?'ok':'no'}"><strong>${a===k?'Correct':'Not quite. The answer is '+L[k]}</strong>${esc(ex)}</div>`:''}
+  <div class="nav">${i>0?'<button class="btn sec" id="back">Back</button>':''}
+  ${done?`<button class="btn" id="next">${i===Q.length-1?'See my score':'Next question'}</button>`:`<button class="btn" id="check" ${a===null?'disabled':''}>Check answer</button>`}</div>`;
+}
+function result(){
+  const s=Q.reduce((n,q,j)=>n+(ans[j]===q[2]),0);
+  const msg=s>=13?'Excellent: you are ready to fly the RE-P.':s>=10?'Good. Review the questions you missed below.':'Go back over the slides for the questions you missed, then try again.';
+  app.innerHTML=`<p class="count">Your score</p><p class="score">${s}<span> / ${Q.length}</span></p><p>${msg}</p>
+  <p><b>${esc(participant.name)}</b> · ${esc(participant.position)}</p>
+  <div id="submissionStatus" class="status">${submissionStarted?'Your result is being submitted…':'Preparing your result…'}</div>
+  <div class="review">${Q.map((q,j)=>`<div class="${ans[j]===q[2]?'y':'n'}"><em>${ans[j]===q[2]?'✓':'✗'}</em><span>${j+1}. ${esc(q[0])} <br><b>${L[q[2]]}: ${esc(q[1][q[2]])}</b></span></div>`).join('')}</div>
+  <div class="nav"><button class="btn" id="again">Try again</button></div>
+  <p class="note">Show this screen to your trainer.</p>`;
+  window.scrollTo(0,0);
+  if(!submissionStarted) submitResult(s);
+}
+async function submitResult(score){
+  submissionStarted = true;
+  const status = document.getElementById('submissionStatus');
+  if(!SUBMISSION_URL.startsWith('https://script.google.com/macros/s/')){
+    status.textContent = 'Your score is shown here, but online result collection is not configured yet. Your trainer will need to add the Google Apps Script URL before sharing this quiz.';
+    return;
+  }
+  const payload = {
+    name: participant.name,
+    position: participant.position,
+    score,
+    total: Q.length,
+    percentage: Math.round(score/Q.length*100),
+    answers: Q.map((q,j)=>({question:q[0], selected:ans[j]===null?null:L[ans[j]], selectedAnswer:ans[j]===null?null:q[1][ans[j]], correct:L[q[2]], correctAnswer:q[1][q[2]], isCorrect:ans[j]===q[2]}))
+  };
+  try {
+    await fetch(SUBMISSION_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(payload)});
+    status.textContent = 'Your result has been sent to your trainer. You can review your answers below.';
+  } catch(err) {
+    status.textContent = 'We could not send your result. Please show this score screen to your trainer.';
+  }
+}
+app.addEventListener('submit',e=>{
+  if(e.target.id==='identityForm'){
+    e.preventDefault();
+    participant.name=document.getElementById('participantName').value.trim();
+    participant.position=document.getElementById('participantPosition').value.trim();
+    if(!participant.name||!participant.position)return;
+    i=0;ans.fill(null);checked.fill(false);submissionStarted=false;draw();window.scrollTo(0,0);
+  }
+});
+app.addEventListener('click',e=>{
+  const o=e.target.closest('.opt'); if(o&&!o.disabled){ans[i]=+o.dataset.j;draw();return}
+  const id=e.target.closest('button')?.id;
+  if(id==='check'&&ans[i]!==null){checked[i]=true;draw()}
+  else if(id==='next'){i++;draw();window.scrollTo(0,0)}
+  else if(id==='back'){i--;draw()}
+  else if(id==='again'){i=0;ans.fill(null);checked.fill(false);submissionStarted=false;draw()}
+});
+identity();
+}
+</script>
+</body>
+</html>
